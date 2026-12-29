@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist de cierre — Ruta DOM Buenaventura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --paper:#F3F4F1; --surface:#FFFFFF; --surface-2:#EAECE7;
+  --ink:#131F23; --ink-2:#3A4A4E; --muted:#65767A;
+  --line:#D6DAD4; --line-strong:#B9C0B9;
+  --accent:#0E6B64; --accent-soft:#DDE9E6; --accent-ink:#0A4F4A;
+  --warn:#A2601B; --warn-soft:#F0E4D3;
+  --danger:#9B3232; --danger-soft:#F3DEDE;
+  --done:#2F6B3A; --done-soft:#DFEBE0;
+  --shadow:0 1px 2px rgba(19,31,35,.06), 0 8px 24px -18px rgba(19,31,35,.35);
+  --maxw:1080px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0D1518; --surface:#131E22; --surface-2:#1A272B;
+  --ink:#E6EBE7; --ink-2:#B6C3C1; --muted:#8A9B9A;
+  --line:#26363A; --line-strong:#3A4E52;
+  --accent:#4BAEA4; --accent-soft:#16302F; --accent-ink:#8FD3CA;
+  --warn:#D79A4E; --warn-soft:#2E2415;
+  --danger:#E08585; --danger-soft:#33201F;
+  --done:#76BE86; --done-soft:#17291B;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -18px rgba(0,0,0,.9);
+}}
+:root[data-theme="dark"]{
+  --paper:#0D1518; --surface:#131E22; --surface-2:#1A272B;
+  --ink:#E6EBE7; --ink-2:#B6C3C1; --muted:#8A9B9A;
+  --line:#26363A; --line-strong:#3A4E52;
+  --accent:#4BAEA4; --accent-soft:#16302F; --accent-ink:#8FD3CA;
+  --warn:#D79A4E; --warn-soft:#2E2415;
+  --danger:#E08585; --danger-soft:#33201F;
+  --done:#76BE86; --done-soft:#17291B;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px -18px rgba(0,0,0,.9);
+}
+*,*::before,*::after{box-sizing:border-box;}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;}
+@media (max-width:640px){.wrap{padding:0 16px;}}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;margin:0;line-height:1.18;text-wrap:balance;}
+h1{font-size:clamp(1.9rem,4.4vw,2.9rem);letter-spacing:-.015em;}
+h2{font-size:clamp(1.3rem,2.4vw,1.7rem);letter-spacing:-.01em;}
+h3{font-size:1.05rem;font-weight:600;font-family:"IBM Plex Sans",sans-serif;}
+p{margin:0;}
+.eyebrow{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.7rem;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);}
+
+/* ---------- header ---------- */
+header{padding:54px 0 28px;border-bottom:1px solid var(--line);background:var(--surface);}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;
+  font-size:.85rem;color:var(--ink-2);font-family:"IBM Plex Mono",monospace;}
+.meta b{font-weight:500;color:var(--muted);}
+
+/* ---------- sticky progress ---------- */
+.sticky{position:sticky;top:0;z-index:40;background:var(--surface);
+  border-bottom:1px solid var(--line);box-shadow:var(--shadow);}
+.sticky-in{display:flex;align-items:center;gap:18px;padding:12px 0;flex-wrap:wrap;}
+.bar{flex:1;min-width:180px;height:9px;border-radius:99px;background:var(--surface-2);
+  overflow:hidden;border:1px solid var(--line);}
+.bar>i{display:block;height:100%;width:0%;background:var(--accent);
+  transition:width .35s cubic-bezier(.4,0,.2,1);}
+.count{font-family:"IBM Plex Mono",monospace;font-size:.84rem;color:var(--ink-2);white-space:nowrap;}
+.count b{color:var(--ink);font-weight:600;}
+.tools{display:flex;gap:8px;flex-wrap:wrap;}
+button{font-family:"IBM Plex Sans",sans-serif;font-size:.78rem;cursor:pointer;
+  background:var(--surface);color:var(--ink-2);border:1px solid var(--line-strong);
+  border-radius:7px;padding:6px 12px;transition:.15s;}
+button:hover{background:var(--surface-2);color:var(--ink);border-color:var(--accent);}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px;}
+
+/* ---------- closing criterion ---------- */
+.criterion{background:var(--accent-soft);border:1px solid var(--accent);
+  border-left-width:4px;border-radius:10px;padding:20px 24px;margin:32px 0;}
+.criterion p{color:var(--accent-ink);}
+.targets{display:flex;gap:28px;flex-wrap:wrap;margin-top:14px;
+  font-family:"IBM Plex Mono",monospace;font-size:.84rem;color:var(--accent-ink);}
+
+/* ---------- blocks ---------- */
+section{margin:40px 0;}
+.bhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  padding-bottom:10px;border-bottom:2px solid var(--line-strong);margin-bottom:4px;}
+.bhead .n{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--accent);
+  border:1px solid var(--accent);border-radius:5px;padding:2px 8px;white-space:nowrap;}
+.bprog{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted);}
+.bnote{margin:14px 0 18px;padding:12px 16px;background:var(--surface-2);
+  border-left:3px solid var(--line-strong);border-radius:0 7px 7px 0;
+  font-size:.9rem;color:var(--ink-2);}
+.bnote.warn{background:var(--warn-soft);border-left-color:var(--warn);}
+
+/* ---------- items ---------- */
+ul.items{list-style:none;margin:0;padding:0;}
+li.item{display:grid;grid-template-columns:28px 1fr;gap:0 14px;
+  padding:13px 16px;border:1px solid var(--line);border-radius:9px;
+  background:var(--surface);margin-bottom:8px;transition:.18s;}
+li.item:hover{border-color:var(--line-strong);}
+li.item.done{background:var(--done-soft);border-color:var(--done);}
+li.item.done .task{text-decoration:line-through;text-decoration-color:var(--muted);
+  text-decoration-thickness:1px;color:var(--muted);}
+input[type=checkbox]{appearance:none;width:19px;height:19px;margin:3px 0 0;
+  border:1.5px solid var(--line-strong);border-radius:5px;background:var(--surface);
+  cursor:pointer;position:relative;flex:none;transition:.15s;}
+input[type=checkbox]:hover{border-color:var(--accent);}
+input[type=checkbox]:checked{background:var(--done);border-color:var(--done);}
+input[type=checkbox]:checked::after{content:"";position:absolute;left:5.5px;top:2px;
+  width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(43deg);}
+.task{font-size:.95rem;color:var(--ink);}
+.task strong{font-weight:600;}
+.tags{grid-column:2;display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:7px;
+  font-family:"IBM Plex Mono",monospace;font-size:.73rem;color:var(--muted);}
+.tags span{display:inline-flex;align-items:center;gap:5px;}
+.tags span::before{content:"";width:4px;height:4px;border-radius:99px;background:var(--line-strong);}
+.tags .who{color:var(--accent-ink);}
+.tags .when{color:var(--warn);}
+.pill{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.68rem;
+  padding:1px 7px;border-radius:4px;margin-left:7px;vertical-align:1px;white-space:nowrap;}
+.pill.ok{background:var(--done-soft);color:var(--done);border:1px solid var(--done);}
+.pill.pend{background:var(--danger-soft);color:var(--danger);border:1px solid var(--danger);}
+.pill.ver{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn);}
+
+/* ---------- fill-in fields ---------- */
+.fill{grid-column:2;margin-top:9px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.fill label{font-family:"IBM Plex Mono",monospace;font-size:.73rem;color:var(--muted);}
+input[type=text]{font-family:"IBM Plex Mono",monospace;font-size:.8rem;
+  background:var(--surface-2);color:var(--ink);border:1px solid var(--line);
+  border-radius:6px;padding:4px 9px;width:170px;}
+input[type=text]:focus{border-color:var(--accent);outline:none;}
+
+/* ---------- tables ---------- */
+.tbl{width:100%;border-collapse:collapse;margin:16px 0;font-size:.88rem;
+  background:var(--surface);border:1px solid var(--line);border-radius:9px;overflow:hidden;}
+.tbl th{text-align:left;padding:11px 14px;background:var(--surface-2);
+  font-family:"IBM Plex Mono",monospace;font-size:.7rem;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);font-weight:500;border-bottom:1px solid var(--line);}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2);}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl td:first-child{color:var(--ink);}
+.tbl input[type=text]{width:100%;min-width:110px;}
+.tbl .wk{font-family:"IBM Plex Mono",monospace;white-space:nowrap;color:var(--ink);}
+
+/* ---------- footer ---------- */
+footer{margin:56px 0 0;padding:28px 0 60px;border-top:1px solid var(--line);
+  font-size:.85rem;color:var(--muted);}
+footer p+p{margin-top:10px;}
+.saved{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--done);
+  opacity:0;transition:opacity .3s;}
+.saved.on{opacity:1;}
+
+@media print{
+  .sticky,.tools{display:none;}
+  body{background:#fff;font-size:11pt;}
+  li.item{break-inside:avoid;border-color:#bbb;}
+  section{break-inside:auto;}
+  header{padding-top:0;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Plan de acción · Cierre de alcance</p>
+    <h1>Checklist de cierre — Ruta DOM hasta el informe para patente</h1>
+    <div class="meta">
+      <span><b>Proyecto</b> PFV Buenaventura (ex Pintados)</span>
+      <span><b>Titular</b> GR Peumo SpA</span>
+      <span><b>Comuna</b> Pozo Almonte, Tarapacá</span>
+      <span><b>Responsable</b> Mario Aguilera</span>
+      <span><b>Corte</b> 29-12-2026</span>
+    </div>
+  </div>
+</header>
+
+<div class="sticky">
+  <div class="wrap sticky-in">
+    <span class="count"><b id="pdone">0</b> / <span id="ptot">0</span> completados</span>
+    <div class="bar"><i id="pbar"></i></div>
+    <span class="count" id="ppct">0%</span>
+    <span class="saved" id="saved">guardado</span>
+    <div class="tools">
+      <button id="theme">Tema</button>
+      <button onclick="window.print()">Imprimir</button>
+      <button id="reset">Reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+<div class="criterion">
+  <p class="eyebrow" style="color:var(--accent-ink)">Criterio de cierre</p>
+  <p style="margin-top:8px;font-size:1.02rem">El punto se cierra cuando el <strong>informe DOM para patente comercial</strong> —en el listado municipal, <em>«Autorización D.O.M. (formulario)»</em>— esté <strong>emitido, firmado y en original</strong> en manos de Grenergy, y entregado formalmente al titular.</p>
+  <div class="targets">
+    <span><b>Objetivo P50</b> · viernes 26-02-2027</span>
+    <span><b>Objetivo P80</b> · viernes 30-04-2027</span>
+  </div>
+</div>
+
+<!-- BLOQUE 0 -->
+<section data-block="0">
+  <div class="bhead">
+    <span class="n">Bloque 0</span>
+    <h2>Desbloqueo inmediato</h2>
+    <span class="bprog" data-prog>0/0</span>
+  </div>
+  <div class="bnote warn">Semana del <strong>4 al 8 de enero</strong>. Son las acciones que condicionan todo lo demás: si esta semana no se mueve, el cronograma completo se corre un mes. El 31-dic y el 1-ene son feriados, la semana del 28-dic está perdida.</div>
+  <ul class="items">
+    <li class="item"><input type="checkbox"><div class="task"><strong>Enviar correo a la DOM</strong> (Janett): formulario de solicitud de recepción, listado de antecedentes, formato del informe para patente, y confirmación de si se puede ingresar en paralelo a la modificación N° 53</div><div class="tags"><span class="who">Mario</span><span class="when">Lun 04-01</span><span>Correo enviado con acuse</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task"><strong>Proponer 2 o 3 fechas de visita a terreno</strong> dentro de enero en ese mismo correo, ofreciendo traslado del inspector desde Pozo Almonte o Iquique</div><div class="tags"><span class="who">Mario</span><span class="when">Lun 04-01</span><span>Fechas propuestas por escrito</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Llamar a la DOM si no hay respuesta en 48 h</div><div class="tags"><span class="who">Mario</span><span class="when">Mié 06-01</span><span>Registro de llamada</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task"><strong>Verificar vigencia del poder de GR Peumo SpA</strong> para firmar la solicitud de recepción — correo a Cristian González</div><div class="tags"><span class="who">Mario → Cristian</span><span class="when">Lun 04-01</span><span>Confirmación escrita de Legal</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Si el poder <em>no</em> cubre la recepción: solicitar mandato específico a NALA</div><div class="tags"><span class="who">Mario / David</span><span class="when">Vie 08-01</span><span>Solicitud formal enviada</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Confirmar con el <strong>arquitecto o profesional competente</strong> su disponibilidad para firmar la solicitud y asistir a la visita</div><div class="tags"><span class="who">Mario</span><span class="when">Vie 08-01</span><span>Confirmación escrita</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task"><strong>Llamar a Rentas de Pozo Almonte</strong>: confirmar si el certificado de capital lo emite un contador y no el municipio de la casa matriz</div><div class="tags"><span class="who">Mario</span><span class="when">Mar 05-01</span><span>Respuesta registrada por escrito</span></div></li>
+  </ul>
+</section>
+
+<!-- BLOQUE 1 -->
+<section data-block="1">
+  <div class="bhead">
+    <span class="n">Bloque 1 · E1</span>
+    <h2>Resolución de la modificación N° 53</h2>
+    <span class="bprog" data-prog>0/0</span>
+  </div>
+  <div class="bnote">Ingresada el <strong>07-10-2026</strong>. Observaciones respondidas el 02 y 03-12-2026. En revisión al 29-12.</div>
+  <ul class="items">
+    <li class="item"><input type="checkbox"><div class="task">Seguimiento semanal a la DOM hasta obtener resolución</div><div class="tags"><span class="who">Mario</span><span class="when">Cada viernes</span><span>Correo o llamada registrada</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Confirmar que no quedan observaciones pendientes del ingreso de diciembre</div><div class="tags"><span class="who">Mario</span><span class="when">Vie 08-01</span><span>Confirmación de la DOM</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task"><strong>Obtener la resolución favorable de la modificación N° 53</strong></div><div class="tags"><span class="who">DOM</span><span class="when">Vie 15-01 (P50)</span><span>Resolución firmada en original</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Cargar la resolución en SharePoint y actualizar el Anexo J</div><div class="tags"><span class="who">Mario</span><span class="when">+2 días</span><span>Archivo en CHL0012A</span></div></li>
+  </ul>
+</section>
+
+<!-- BLOQUE 2 -->
+<section data-block="2">
+  <div class="bhead">
+    <span class="n">Bloque 2 · E2</span>
+    <h2>Solicitud de recepción de obras</h2>
+    <span class="bprog" data-prog>0/0</span>
+  </div>
+  <div class="bnote">El expediente se arma <strong>en paralelo</strong> a la resolución de la modificación, no después.</div>
+  <h3 style="margin:22px 0 10px">2.1 · Armado del expediente</h3>
+  <ul class="items">
+    <li class="item"><input type="checkbox"><div class="task">Formulario de solicitud de recepción, formato vigente <span class="pill ver">pedido en Bloque 0</span></div><div class="tags"><span class="who">DOM → Mario</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Firma del propietario (GR Peumo SpA) o mandatario con poder vigente <span class="pill pend">por verificar</span></div><div class="tags"><span class="who">NALA / Legal GR — Cristian</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Firma del profesional competente (arquitecto) <span class="pill ver">por confirmar</span></div><div class="tags"><span class="who">Grenergy — Mario</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Resolución de la modificación N° 53 <span class="pill ver">depende de E1</span></div><div class="tags"><span class="who">DOM</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Planos as-built conformes a lo construido — reutilizar expediente de la modificación</div><div class="tags"><span class="who">Ingeniería</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">IFC SAG — Resol. N° 643 <span class="pill ok">listo</span></div><div class="tags"><span>Obtenido</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">IFC MINVU — ORD. 0704 del 01-10-2026 <span class="pill ok">listo</span></div><div class="tags"><span>Obtenido</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Informe Sanitario favorable del 25-11-2026 <span class="pill ok">listo</span></div><div class="tags"><span>Obtenido</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">TE1 — declaración eléctrica interior (SEC) <span class="pill ok">listo</span></div><div class="tags"><span>Obtenido</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Certificado de dominio vigente del terreno, en original <span class="pill ver">pedir con fecha de visita confirmada</span></div><div class="tags"><span class="who">CBR → Mario</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Certificado de avalúo fiscal detallado, en original <span class="pill ver">pedir con fecha de visita confirmada</span></div><div class="tags"><span class="who">SII → Mario</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Certificado de zonificación, en original <span class="pill ver">pedir con fecha de visita confirmada</span></div><div class="tags"><span class="who">DOM → Mario</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Verificar si aplica reposición de pavimentos y obras de ornato en el acceso</div><div class="tags"><span class="who">Constructora / ITO</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Confirmar que la obra está <strong>totalmente terminada</strong>, o definir recepción por secciones habilitables</div><div class="tags"><span class="who">Jefe de obra / ITO</span></div></li>
+  </ul>
+  <div class="bnote warn">Los tres certificados en original tienen vigencia de 60 a 90 días y son <strong>los mismos</strong> que exige después el expediente de patente. Sacarlos una sola vez, y recién cuando la visita tenga fecha.</div>
+
+  <h3 style="margin:22px 0 10px">2.2 · Ingreso</h3>
+  <ul class="items">
+    <li class="item"><input type="checkbox"><div class="task">Revisión final del expediente completo antes de ingresar</div><div class="tags"><span class="who">Mario</span><span class="when">Mar 19-01</span><span>Checklist 2.1 completo</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task"><strong>Ingresar la solicitud de recepción en oficina DOM</strong></div><div class="tags"><span class="who">Mario</span><span class="when">Vie 22-01 (P50)</span><span>Comprobante de ingreso</span></div>
+      <div class="fill"><label for="f-sol">N° de solicitud</label><input type="text" id="f-sol" data-fill placeholder="—"><label for="f-ven">Vence el</label><input type="text" id="f-ven" data-fill placeholder="dd-mm-aaaa"></div></li>
+  </ul>
+</section>
+
+<!-- BLOQUE 3 -->
+<section data-block="3">
+  <div class="bhead">
+    <span class="n">Bloque 3 · E3-E4</span>
+    <h2>Revisión y visita a terreno</h2>
+    <span class="bprog" data-prog>0/0</span>
+  </div>
+  <div class="bnote warn">Etapa con mayor riesgo de deslizamiento. Enero y febrero son meses de dotación municipal reducida: si la visita no se agenda dentro de enero, el corrimiento a marzo es casi automático.</div>
+  <ul class="items">
+    <li class="item"><input type="checkbox"><div class="task">Seguimiento a la revisión de antecedentes</div><div class="tags"><span class="who">Mario</span><span class="when">Semanal</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Responder observaciones de la DOM, si las hubiera, dentro de 5 días hábiles</div><div class="tags"><span class="who">Mario</span><span class="when">A demanda</span><span>Respuesta ingresada</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task"><strong>Confirmar fecha de visita a terreno por escrito</strong></div><div class="tags"><span class="who">DOM / Mario</span><span class="when">Vie 29-01</span><span>Correo de confirmación</span></div>
+      <div class="fill"><label for="f-vis">Fecha de visita</label><input type="text" id="f-vis" data-fill placeholder="dd-mm-aaaa"></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Coordinar traslado del inspector</div><div class="tags"><span class="who">Mario</span><span class="when">−5 días</span><span>Transporte reservado</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Confirmar presencia del jefe de obra o ITO con acceso a todas las áreas</div><div class="tags"><span class="who">Mario</span><span class="when">−3 días</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Preparar carpeta en terreno: planos as-built impresos, resolución N° 53, IFC SAG, IFC MINVU, Informe Sanitario, TE1</div><div class="tags"><span class="who">Mario</span><span class="when">−2 días</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task"><strong>Realizar la visita a terreno</strong></div><div class="tags"><span class="who">DOM</span><span class="when">Vie 05-02 (P50)</span><span>Acta o registro de visita</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Levantar observaciones y cerrar en el acto las subsanables</div><div class="tags"><span class="who">Mario / ITO</span><span class="when">Mismo día</span><span>Observaciones por escrito con plazo</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Cerrar observaciones no subsanables en el acto</div><div class="tags"><span class="who">Mario / ITO</span><span class="when">+10 días</span><span>Evidencia ingresada</span></div></li>
+  </ul>
+</section>
+
+<!-- BLOQUE 4 -->
+<section data-block="4">
+  <div class="bhead">
+    <span class="n">Bloque 4 · E5</span>
+    <h2>Recepción final</h2>
+    <span class="bprog" data-prog>0/0</span>
+  </div>
+  <ul class="items">
+    <li class="item"><input type="checkbox"><div class="task">Seguimiento semanal hasta emisión</div><div class="tags"><span class="who">Mario</span><span class="when">Semanal</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task"><strong>Obtener el certificado de recepción final o definitiva</strong></div><div class="tags"><span class="who">DOM</span><span class="when">Vie 19-02 (P50)</span><span>Certificado firmado en original</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Cargar en SharePoint y actualizar el Anexo J, ítem 21</div><div class="tags"><span class="who">Mario</span><span class="when">+2 días</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Informar a David Carrillo y Antonio Ros</div><div class="tags"><span class="who">Mario</span><span class="when">Mismo día</span><span>Correo enviado</span></div></li>
+  </ul>
+</section>
+
+<!-- BLOQUE 5 -->
+<section data-block="5">
+  <div class="bhead">
+    <span class="n">Bloque 5 · E6</span>
+    <h2>Informe DOM para patente comercial</h2>
+    <span class="bprog" data-prog>0/0</span>
+  </div>
+  <ul class="items">
+    <li class="item"><input type="checkbox"><div class="task">Tener el formulario pre-completado y firmado por el profesional <strong>antes</strong> de que exista la recepción</div><div class="tags"><span class="who">Mario</span><span class="when">Vie 12-02</span><span>Formulario listo</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task"><strong>Ingresar la solicitud del informe DOM para patente</strong></div><div class="tags"><span class="who">Mario</span><span class="when">Lun 22-02</span><span>Comprobante de ingreso</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task"><strong>Obtener el informe DOM para patente, en original</strong></div><div class="tags"><span class="who">DOM</span><span class="when">Vie 26-02 (P50)</span><span>Documento firmado en original</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Cargar en SharePoint y archivar el original físico</div><div class="tags"><span class="who">Mario</span><span class="when">+2 días</span><span>Archivo + custodia</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task"><strong>Entregar formalmente al titular (NALA) y a David Carrillo</strong></div><div class="tags"><span class="who">Mario</span><span class="when">Mismo día</span><span>Correo de entrega con acuse</span></div></li>
+  </ul>
+  <div class="bnote" style="background:var(--accent-soft);border-left-color:var(--accent);color:var(--accent-ink)"><strong>Con este bloque cerrado, el alcance Grenergy ante la DOM queda terminado.</strong></div>
+</section>
+
+<!-- BLOQUE 6 -->
+<section data-block="6">
+  <div class="bhead">
+    <span class="n">Bloque 6</span>
+    <h2>Traspaso — lo que queda del lado de NALA</h2>
+    <span class="bprog" data-prog>0/0</span>
+  </div>
+  <div class="bnote">Fuera del alcance de este cierre. Se lista para que el traspaso quede limpio y para que nadie confunda «informe DOM obtenido» con «patente obtenida».</div>
+  <ul class="items">
+    <li class="item"><input type="checkbox"><div class="task">Certificado de capital de GR Peumo SpA <span class="pill pend">pedido desde el 06-10-2026</span></div><div class="tags"><span class="who">NALA</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Certificado de distribución de capital de casa matriz <span class="pill pend">pedido desde el 06-10-2026</span></div><div class="tags"><span class="who">NALA</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Inicio de actividades, e-RUT, constitución de sociedad y cédula del rep. legal, en original <span class="pill ver">por confirmar</span></div><div class="tags"><span class="who">NALA</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Decisión del titular: mantener matriz en Las Condes o domiciliarla en planta <span class="pill pend">no planteada formalmente</span></div><div class="tags"><span class="who">NALA</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Corregir el ítem 3 del Anexo J, «Patente municipal al día», que figura OK sin estarlo</div><div class="tags"><span class="who">Mario</span></div></li>
+    <li class="item"><input type="checkbox"><div class="task">Evaluar carta formal al Owner por la obligación de asistencia del EPC <span class="pill ver">en discusión desde el 28-12</span></div><div class="tags"><span class="who">David / Antonio</span></div></li>
+  </ul>
+</section>
+
+<!-- SEGUIMIENTO -->
+<section>
+  <div class="bhead"><span class="n">Seguimiento</span><h2>Bitácora semanal</h2></div>
+  <div class="bnote">Una línea por semana. Si una semana no mueve ningún hito, se escribe igual con la causa.</div>
+  <table class="tbl">
+    <thead><tr><th style="width:110px">Semana</th><th>Hito esperado</th><th style="width:34%">Causa si no se cumplió</th></tr></thead>
+    <tbody>
+      <tr><td class="wk">04–08 ene</td><td>Bloque 0 completo</td><td><input type="text" id="w1" data-fill placeholder="—"></td></tr>
+      <tr><td class="wk">11–15 ene</td><td>Resolución modificación N° 53</td><td><input type="text" id="w2" data-fill placeholder="—"></td></tr>
+      <tr><td class="wk">18–22 ene</td><td>Ingreso solicitud de recepción</td><td><input type="text" id="w3" data-fill placeholder="—"></td></tr>
+      <tr><td class="wk">25–29 ene</td><td>Fecha de visita confirmada</td><td><input type="text" id="w4" data-fill placeholder="—"></td></tr>
+      <tr><td class="wk">01–05 feb</td><td>Visita a terreno realizada</td><td><input type="text" id="w5" data-fill placeholder="—"></td></tr>
+      <tr><td class="wk">08–12 feb</td><td>Observaciones de visita cerradas</td><td><input type="text" id="w6" data-fill placeholder="—"></td></tr>
+      <tr><td class="wk">15–19 feb</td><td>Recepción final obtenida</td><td><input type="text" id="w7" data-fill placeholder="—"></td></tr>
+      <tr><td class="wk">22–26 feb</td><td><strong>Informe DOM para patente obtenido</strong></td><td><input type="text" id="w8" data-fill placeholder="—"></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ALERTAS -->
+<section>
+  <div class="bhead"><span class="n">Control</span><h2>Alertas de desvío</h2></div>
+  <table class="tbl">
+    <thead><tr><th style="width:44%">Si ocurre esto…</th><th>…entonces</th></tr></thead>
+    <tbody>
+      <tr><td>La modificación N° 53 no resuelve antes del <strong>22-01</strong></td><td>El cierre se corre a marzo. Escalar vía Antonio Ros a la jefatura de la DOM</td></tr>
+      <tr><td>La visita no queda agendada antes del <strong>29-01</strong></td><td>Asumir escenario P80 (abril) e informar a David Carrillo por escrito</td></tr>
+      <tr><td>El poder de GR Peumo SpA no cubre la recepción y NALA no responde en 10 días</td><td>Activar la palanca contractual del EPC: es una obligación del Owner</td></tr>
+      <tr><td>La DOM exige la obra 100 % terminada y hay pendientes en sitio</td><td>Evaluar recepción por secciones habilitables independientemente (OGUC 5.2.6)</td></tr>
+      <tr><td>Los certificados en original vencen antes del ingreso</td><td>Volver a pedirlos. Por eso no se piden antes de tener fecha de visita</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  <p>El plazo de <strong>30 días corridos</strong> para que el Director de Obras resuelva la recepción proviene de una fuente municipal, no del texto oficial de la LGUC. Verificar en BCN antes de invocarlo en una carta formal; como herramienta de seguimiento interno sirve igual.</p>
+  <p>Las fechas P50 son estimaciones de gestión, no plazos normativos. Las dos variables que explican casi toda la diferencia con el P80 son que la modificación resuelva en enero y que la visita se agende antes de las vacaciones municipales.</p>
+  <p><strong>No comprometer fecha de patente contra este checklist.</strong> Aquí se cierra el informe DOM. La patente depende además del Bloque 6, y el caso comparable de PFV Mirador lleva pedido desde enero de 2026 sin resolverse.</p>
+  <p style="margin-top:20px;font-size:.78rem">Documento base: <code>buenaventura-ruta-dom-patente.md</code> · El avance se guarda en este navegador.</p>
+</footer>
+</main>
+
+<script>
+(function(){
+  var KEY='bv-dom-checklist-v1';
+  var boxes=[].slice.call(document.querySelectorAll('li.item input[type=checkbox]'));
+  var fills=[].slice.call(document.querySelectorAll('[data-fill]'));
+  boxes.forEach(function(b,i){b.id='c'+i;});
+
+  function load(){
+    var raw;
+    try{raw=localStorage.getItem(KEY);}catch(e){return;}
+    if(!raw)return;
+    var d;try{d=JSON.parse(raw);}catch(e){return;}
+    boxes.forEach(function(b){if(d.c&&d.c[b.id])b.checked=true;});
+    fills.forEach(function(f){if(d.f&&d.f[f.id]!=null)f.value=d.f[f.id];});
+  }
+  var t;
+  function flash(){
+    var s=document.getElementById('saved');
+    s.classList.add('on');clearTimeout(t);
+    t=setTimeout(function(){s.classList.remove('on');},1200);
+  }
+  function save(){
+    var d={c:{},f:{}};
+    boxes.forEach(function(b){if(b.checked)d.c[b.id]=1;});
+    fills.forEach(function(f){if(f.value)d.f[f.id]=f.value;});
+    try{localStorage.setItem(KEY,JSON.stringify(d));flash();}catch(e){}
+  }
+  function render(){
+    var done=0;
+    boxes.forEach(function(b){
+      var li=b.closest('li.item');
+      if(b.checked){done++;li.classList.add('done');}else{li.classList.remove('done');}
+    });
+    var tot=boxes.length,pct=tot?Math.round(done/tot*100):0;
+    document.getElementById('pdone').textContent=done;
+    document.getElementById('ptot').textContent=tot;
+    document.getElementById('ppct').textContent=pct+'%';
+    document.getElementById('pbar').style.width=pct+'%';
+    [].forEach.call(document.querySelectorAll('section[data-block]'),function(s){
+      var bb=[].slice.call(s.querySelectorAll('input[type=checkbox]'));
+      var bd=bb.filter(function(x){return x.checked;}).length;
+      var el=s.querySelector('[data-prog]');
+      if(el){el.textContent=bd+'/'+bb.length;
+        el.style.color=(bb.length&&bd===bb.length)?'var(--done)':'var(--muted)';}
+    });
+  }
+  boxes.forEach(function(b){b.addEventListener('change',function(){render();save();});});
+  fills.forEach(function(f){f.addEventListener('input',save);});
+
+  document.getElementById('reset').addEventListener('click',function(){
+    if(!confirm('¿Reiniciar todo el avance guardado en este navegador?'))return;
+    try{localStorage.removeItem(KEY);}catch(e){}
+    boxes.forEach(function(b){b.checked=false;});
+    fills.forEach(function(f){f.value='';});
+    render();
+  });
+  var th=document.getElementById('theme');
+  try{var sv=localStorage.getItem(KEY+'-theme');if(sv)document.documentElement.setAttribute('data-theme',sv);}catch(e){}
+  th.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    var isDark=cur?cur==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    var next=isDark?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    try{localStorage.setItem(KEY+'-theme',next);}catch(e){}
+  });
+
+  load();render();
+})();
+</script>
+</body>
+</html>
